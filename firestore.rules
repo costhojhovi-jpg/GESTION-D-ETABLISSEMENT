@@ -1,0 +1,173 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: students
+// Fields: id, matricule, lastName, firstName, gender, className, parentContact, birthDate, photo, createdAt
+//
+// Collection: teachers
+// Fields: id, name, subject, contact, createdAt
+//
+// Collection: feePayments
+// Fields: id, studentId, amount, date, type, month, method, cashierName
+//
+// Collection: teacherPayments
+// Fields: id, teacherId, amount, date, month, method
+//
+// Collection: grades
+// Fields: id, studentId, subject, term, n1, n2, exam, coefficient, comment
+//
+// Collection: absences
+// Fields: id, studentId, date, reason, notified
+//
+// Collection: timetable
+// Fields: id, className, day, startTime, endTime, subject, teacherId, room
+//
+// Collection: settings
+// Fields: name, address, phone, email, year, logo, primaryColor, secondaryColor
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated() && 
+        (getUserData().role == 'super-admin' || 
+         (request.auth.token.email == "fabricel534@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isEstablishmentAdmin(etablissement_id) {
+      return isAuthenticated() && 
+        (getUserData().role == 'admin' && getUserData().etablissement_id == etablissement_id);
+    }
+
+    function isStaff(etablissement_id) {
+      return isAuthenticated() && 
+        (getUserData().role == 'staff' && getUserData().etablissement_id == etablissement_id);
+    }
+
+    function belongsToEstablishment(etablissement_id) {
+      return isSuperAdmin() || isEstablishmentAdmin(etablissement_id) || isStaff(etablissement_id);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidEstablishment(data) {
+      return hasRequiredFields(['id', 'name', 'email', 'status']) &&
+             data.status in ['active', 'suspended'];
+    }
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'email', 'role']) &&
+             data.role in ['super-admin', 'admin', 'staff'];
+    }
+
+    function isValidStudent(data) {
+      return hasRequiredFields(['id', 'etablissement_id', 'lastName', 'firstName', 'gender', 'className']) &&
+             data.gender in ['M', 'F'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /establishments/{estId} {
+      allow read: if isAuthenticated() && (isSuperAdmin() || getUserData().etablissement_id == estId);
+      allow create: if isSuperAdmin();
+      allow update: if isSuperAdmin() || isEstablishmentAdmin(estId);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isSuperAdmin() || isEstablishmentAdmin(resource.data.etablissement_id));
+      allow create: if isAuthenticated() && (isSuperAdmin() || (isEstablishmentAdmin(request.resource.data.etablissement_id) && request.resource.data.role != 'super-admin'));
+      allow update: if isAuthenticated() && (isSuperAdmin() || (isEstablishmentAdmin(resource.data.etablissement_id) && request.resource.data.role != 'super-admin'));
+      allow delete: if isSuperAdmin() || (isEstablishmentAdmin(resource.data.etablissement_id));
+    }
+
+    match /students/{studentId} {
+      allow read: if belongsToEstablishment(resource.data.etablissement_id);
+      allow create: if belongsToEstablishment(request.resource.data.etablissement_id);
+      allow update: if belongsToEstablishment(resource.data.etablissement_id) && belongsToEstablishment(request.resource.data.etablissement_id);
+      allow delete: if belongsToEstablishment(resource.data.etablissement_id);
+    }
+
+    match /teachers/{teacherId} {
+      allow read: if belongsToEstablishment(resource.data.etablissement_id);
+      allow create: if belongsToEstablishment(request.resource.data.etablissement_id);
+      allow update: if belongsToEstablishment(resource.data.etablissement_id) && belongsToEstablishment(request.resource.data.etablissement_id);
+      allow delete: if belongsToEstablishment(resource.data.etablissement_id);
+    }
+
+    match /feePayments/{paymentId} {
+      allow read: if belongsToEstablishment(resource.data.etablissement_id);
+      allow create: if belongsToEstablishment(request.resource.data.etablissement_id);
+      allow update: if belongsToEstablishment(resource.data.etablissement_id) && belongsToEstablishment(request.resource.data.etablissement_id);
+      allow delete: if belongsToEstablishment(resource.data.etablissement_id);
+    }
+
+    match /teacherPayments/{paymentId} {
+      allow read: if belongsToEstablishment(resource.data.etablissement_id);
+      allow create: if belongsToEstablishment(request.resource.data.etablissement_id);
+      allow update: if belongsToEstablishment(resource.data.etablissement_id) && belongsToEstablishment(request.resource.data.etablissement_id);
+      allow delete: if belongsToEstablishment(resource.data.etablissement_id);
+    }
+
+    match /grades/{gradeId} {
+      allow read: if belongsToEstablishment(resource.data.etablissement_id);
+      allow create: if belongsToEstablishment(request.resource.data.etablissement_id);
+      allow update: if belongsToEstablishment(resource.data.etablissement_id) && belongsToEstablishment(request.resource.data.etablissement_id);
+      allow delete: if belongsToEstablishment(resource.data.etablissement_id);
+    }
+
+    match /absences/{absenceId} {
+      allow read: if belongsToEstablishment(resource.data.etablissement_id);
+      allow create: if belongsToEstablishment(request.resource.data.etablissement_id);
+      allow update: if belongsToEstablishment(resource.data.etablissement_id) && belongsToEstablishment(request.resource.data.etablissement_id);
+      allow delete: if belongsToEstablishment(resource.data.etablissement_id);
+    }
+
+    match /timetable/{entryId} {
+      allow read: if belongsToEstablishment(resource.data.etablissement_id);
+      allow create: if belongsToEstablishment(request.resource.data.etablissement_id);
+      allow update: if belongsToEstablishment(resource.data.etablissement_id) && belongsToEstablishment(request.resource.data.etablissement_id);
+      allow delete: if belongsToEstablishment(resource.data.etablissement_id);
+    }
+
+    match /settings/{settingId} {
+      allow read: if belongsToEstablishment(resource.data.etablissement_id);
+      allow create: if belongsToEstablishment(request.resource.data.etablissement_id);
+      allow update: if belongsToEstablishment(resource.data.etablissement_id) && belongsToEstablishment(request.resource.data.etablissement_id);
+      allow delete: if belongsToEstablishment(resource.data.etablissement_id);
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

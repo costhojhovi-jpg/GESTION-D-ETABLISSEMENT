@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "Establishment": {
+      "title": "Establishment",
+      "description": "A school or educational institution.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "logo": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "status"]
+    },
+    "AppUser": {
+      "title": "AppUser",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["super-admin", "admin", "staff"] },
+        "etablissement_id": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "A student in the school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "etablissement_id": { "type": "string" },
+        "matricule": { "type": "string" },
+        "lastName": { "type": "string" },
+        "firstName": { "type": "string" },
+        "gender": { "type": "string", "enum": ["M", "F"] },
+        "className": { "type": "string" },
+        "parentContact": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "photo": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "etablissement_id", "lastName", "firstName", "gender", "className"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "A teacher in the school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "etablissement_id": { "type": "string" },
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "contact": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "etablissement_id", "name", "subject"]
+    },
+    "SchoolFeePayment": {
+      "title": "SchoolFeePayment",
+      "description": "A payment made by a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "etablissement_id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "type": { "type": "string", "enum": ["GENERAL", "MONTHLY"] },
+        "month": { "type": "string" },
+        "method": { "type": "string", "enum": ["ESPECES", "MOBILE_MONEY", "VIREMENT"] },
+        "cashierName": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "etablissement_id", "studentId", "amount", "date", "type", "method"]
+    },
+    "TeacherPayment": {
+      "title": "TeacherPayment",
+      "description": "A payment made to a teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "etablissement_id": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "month": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "etablissement_id", "teacherId", "amount", "date", "month"]
+    },
+    "Grade": {
+      "title": "Grade",
+      "description": "A grade received by a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "etablissement_id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "subject": { "type": "string" },
+        "term": { "type": "string" },
+        "n1": { "type": "number" },
+        "n2": { "type": "number" },
+        "exam": { "type": "number" },
+        "coefficient": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "etablissement_id", "studentId", "subject", "term", "n1", "n2", "exam", "coefficient"]
+    },
+    "Absence": {
+      "title": "Absence",
+      "description": "An absence record for a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "etablissement_id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "date": { "type": "string" },
+        "reason": { "type": "string" },
+        "notified": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "etablissement_id", "studentId", "date", "reason"]
+    },
+    "TimetableEntry": {
+      "title": "TimetableEntry",
+      "description": "An entry in the school timetable.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "etablissement_id": { "type": "string" },
+        "className": { "type": "string" },
+        "day": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "subject": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "room": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "etablissement_id", "className", "day", "startTime", "endTime", "subject", "teacherId"]
+    },
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "General settings for the school.",
+      "type": "object",
+      "properties": {
+        "etablissement_id": { "type": "string" },
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "year": { "type": "string" },
+        "logo": { "type": "string" },
+        "primaryColor": { "type": "string" },
+        "secondaryColor": { "type": "string" }
+      },
+      "required": ["etablissement_id", "name"]
+    }
+  },
+  "firestore": {
+    "establishments": { "schema": "Establishment", "description": "Collection of establishments." },
+    "users": { "schema": "AppUser", "description": "Collection of application users." },
+    "students": { "schema": "Student", "description": "Collection of students." },
+    "teachers": { "schema": "Teacher", "description": "Collection of teachers." },
+    "feePayments": { "schema": "SchoolFeePayment", "description": "Collection of school fee payments." },
+    "teacherPayments": { "schema": "TeacherPayment", "description": "Collection of teacher salary payments." },
+    "grades": { "schema": "Grade", "description": "Collection of student grades." },
+    "absences": { "schema": "Absence", "description": "Collection of student absences." },
+    "timetable": { "schema": "TimetableEntry", "description": "Collection of timetable entries." },
+    "settings": { "schema": "SchoolSettings", "description": "School settings per establishment." }
+  }
+}
